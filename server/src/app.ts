@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +34,17 @@ export function createApp(): express.Express {
   const app = express();
 
   app.set('trust proxy', 1);
+
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const path = req.path;
+    if (path.length > 1 && path.endsWith('/')) {
+      const suffix = req.url.slice(path.length);
+      res.redirect(301, path.replace(/\/+$/, '') + suffix);
+      return;
+    }
+    next();
+  });
 
   app.use(
     pinoHttp({
@@ -149,8 +160,26 @@ export function createApp(): express.Express {
 
   if (hasFrontend) {
     app.use(express.static(frontendDist, { index: false, maxAge: '1h' }));
+
+    app.use('/assets', (_req, res) => {
+      res.status(404).type('text/plain').send('Not found');
+    });
+
+    app.get('/version.json', (_req, res) => {
+      const versionFile = join(frontendDist, 'version.json');
+      res.setHeader('Cache-Control', 'no-store');
+      if (!existsSync(versionFile)) {
+        res.status(404).json({ error: 'version unavailable' });
+        return;
+      }
+      res.type('application/json').send(readFileSync(versionFile, 'utf8'));
+    });
+
     app.get('*', (_req, res) => {
-      res.sendFile(indexHtml);
+      res.sendFile(indexHtml, {
+        cacheControl: false,
+        headers: { 'Cache-Control': 'no-store' },
+      });
     });
   }
 

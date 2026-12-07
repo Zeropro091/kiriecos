@@ -8,6 +8,10 @@ import type { EntityType, VerificationStatus } from '../types.js';
 
 export const entityRouter = Router();
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const isUuid = (value: string): boolean => UUID_PATTERN.test(value);
+
 entityRouter.get(
   '/',
   asyncHandler(async (req, res) => {
@@ -46,6 +50,10 @@ entityRouter.get(
 entityRouter.get(
   '/:id',
   asyncHandler(async (req, res) => {
+    if (!isUuid(req.params.id)) {
+      res.status(404).json({ error: 'Entitas tidak ditemukan.' });
+      return;
+    }
     const entity = await getEntity(req.params.id);
     if (!entity) {
       res.status(404).json({ error: 'Entitas tidak ditemukan.' });
@@ -99,6 +107,10 @@ entityRouter.patch(
     const parsed = profileUpdateSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Data profil tidak valid.' });
+      return;
+    }
+    if (!isUuid(req.params.id)) {
+      res.status(404).json({ error: 'Entitas tidak ditemukan.' });
       return;
     }
     const entity = await getEntity(req.params.id);
@@ -155,6 +167,10 @@ entityRouter.post(
     const parsed = reviewSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Status verifikasi tidak valid.' });
+      return;
+    }
+    if (!isUuid(req.params.id)) {
+      res.status(404).json({ error: 'Entitas tidak ditemukan.' });
       return;
     }
     const entity = await setVerification(req.params.id, parsed.data.status, parsed.data.rejectionReason);

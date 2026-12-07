@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /masuk
+Disallow: /admin
+Disallow: /admin/masuk
+Disallow: /dasbor
+Disallow: /kartu
+Disallow: /chat
+Disallow: /pembayaran
+Disallow: /pesan-landing
+Disallow: /kolaborasi/saya
+Disallow: /api/
+Disallow: /uploads/
+
+Sitemap: https://kiriproject.id/sitemap.xml

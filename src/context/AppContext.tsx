@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { parsePath, routeFor } from '../routes/paths';
 import {
   PageId,
   Entity,
@@ -19,7 +21,7 @@ interface ToastInfo {
 }
 
 interface AppContextType {
-  currentPage: PageId;
+  currentPage: PageId | null;
   navigateTo: (page: PageId, entityId?: string) => void;
   selectedEntityId: string;
   selectedEntity: Entity | undefined;
@@ -77,8 +79,11 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState<PageId>('page-01-home');
-  const [selectedEntityId, setSelectedEntityId] = useState<string>('');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const parsedPath = parsePath(location.pathname);
+  const currentPage: PageId | null = parsedPath?.page ?? null;
+  const selectedEntityId = parsedPath?.entityId ?? '';
   const [currentUser, setCurrentUser] = useState<UserSession | null>(() => localAuth.loadSession());
   const [themeMode, setThemeMode] = useState<'heritage' | 'nocturnal'>('heritage');
   const [entities, setEntities] = useState<Entity[]>([]);
@@ -170,11 +175,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const navigateTo = (page: PageId, entityId?: string) => {
-    if (entityId) {
-      setSelectedEntityId(entityId);
-    }
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigate(routeFor(page, entityId));
   };
 
   const loginAs = (user: UserSession) => {
@@ -194,6 +195,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     if (hasPendingMembership && user.role !== 'admin') {
       navigateTo('page-14-membership-payment');
+      return;
+    }
+
+    const requested = new URLSearchParams(location.search).get('next');
+    const safeNext =
+      requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : null;
+    if (safeNext) {
+      navigate(safeNext);
       return;
     }
 
@@ -542,6 +551,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast('Gagal menyukai siaran. Coba lagi.', 'error');
       });
   };
+
+  useEffect(() => {
+    if (!selectedEntityId) return;
+    if (entities.some((entity) => entity.id === selectedEntityId)) return;
+    let cancelled = false;
+    dataService
+      .getEntityById(selectedEntityId)
+      .then((entity) => {
+        if (cancelled || !entity) return;
+        setEntities((prev) => (prev.some((e) => e.id === entity.id) ? prev : [...prev, entity]));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedEntityId, entities]);
 
   const selectedEntity = entities.find((e) => e.id === selectedEntityId);
 

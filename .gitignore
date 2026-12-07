@@ -67,3 +67,7 @@ extracted_doc_text.txt
 
 # Restore point KIRI (dump DB berisi hash password — JANGAN masuk repo publik)
 backups/
+
+# rollback snapshots created by deploy scripts
+dist.prev/
+server/dist.prev/

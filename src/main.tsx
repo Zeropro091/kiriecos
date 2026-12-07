@@ -1,10 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
 
-// After a redeploy the old hashed chunks are gone: reload once to pick up the
-// new index.html instead of leaving the user on a dead page.
 window.addEventListener('vite:preloadError', () => {
   try {
     if (sessionStorage.getItem('kiri.chunkReload')) return;
@@ -17,6 +16,8 @@ window.addEventListener('vite:preloadError', () => {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </React.StrictMode>
 );
