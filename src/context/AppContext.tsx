@@ -181,6 +181,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loginAs = (user: UserSession) => {
     setCurrentUser(user);
     localAuth.saveSession(user);
+
+    // Splash "Welcome, {nama}." tampil sekali per sesi tab, tepat setelah login.
+    // Tandanya dihapus di sini supaya login berikutnya (logout → login) tetap
+    // memunculkan splash, tanpa perlu me-reload halaman.
+    try {
+      sessionStorage.removeItem('kiri.welcomeSplash');
+    } catch {
+      /* storage unavailable: splash will fall back to the boot-time check */
+    }
+
     showToast(`Selamat datang kembali, ${user.name}! (${user.membershipTier})`, 'success');
 
     // Kalau user tadi menekan "Pilih paket" di halaman pricing lalu tertahan

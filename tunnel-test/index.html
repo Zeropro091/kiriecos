@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tunnel Test</title>
+<style>
+  body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#0f172a;color:#e2e8f0}
+  .box{text-align:center;padding:2rem}
+  h1{color:#22c55e;margin:0 0 .5rem}
+  code{background:#1e293b;padding:.2rem .5rem;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>✅ Tunnel jalan!</h1>
+  <p>Host: <code id="h"></code></p>
+  <p>Waktu: <code id="t"></code></p>
+</div>
+<script>
+  document.getElementById('h').textContent = location.host;
+  document.getElementById('t').textContent = new Date().toLocaleString('id-ID');
+</script>
+</body>
+</html>
